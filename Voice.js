@@ -23,17 +23,17 @@
     window.addEventListener('resize', () => { if (window.innerWidth > 680) closeMenu(); });
   }
 
-  const commitmentButton = document.querySelector('#copy-commitment');
-  if (commitmentButton) {
-    const defaultLabel = commitmentButton.innerHTML;
-    commitmentButton.addEventListener('click', async () => {
-      const commitment = 'I will listen without ridicule, learn about safeguarding, share verified resources, and help build support that sees every person.';
+  const pledgeButton = document.querySelector('#copy-commitment');
+  if (pledgeButton) {
+    const original = pledgeButton.textContent;
+    const pledge = 'I will challenge victim-blaming, respect boundaries, teach consent, listen without ridicule, protect privacy, and help every survivor find support. Your body is yours. Your no is enough.';
+    pledgeButton.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(commitment);
-        commitmentButton.textContent = 'Commitment copied ✓';
+        await navigator.clipboard.writeText(pledge);
+        pledgeButton.textContent = 'PLEDGE COPIED ✓';
       } catch {
         const field = document.createElement('textarea');
-        field.value = commitment;
+        field.value = pledge;
         field.setAttribute('readonly', '');
         field.style.position = 'fixed';
         field.style.opacity = '0';
@@ -41,9 +41,9 @@
         field.select();
         const copied = document.execCommand('copy');
         field.remove();
-        commitmentButton.textContent = copied ? 'Commitment copied ✓' : 'Select and copy the commitment';
+        pledgeButton.textContent = copied ? 'PLEDGE COPIED ✓' : 'COPY NOT AVAILABLE — SELECT TEXT';
       }
-      window.setTimeout(() => { commitmentButton.innerHTML = defaultLabel; }, 2600);
+      window.setTimeout(() => { pledgeButton.textContent = original; }, 2600);
     });
   }
 
@@ -56,10 +56,10 @@
         frame = requestAnimationFrame(() => {
           const rect = art.getBoundingClientRect();
           if (event.clientY < rect.top - 100 || event.clientY > rect.bottom + 100) return;
-          const x = ((event.clientX - rect.left) / rect.width - .5) * 12;
-          const y = ((event.clientY - rect.top) / rect.height - .5) * 12;
-          art.style.setProperty('--px', `${x.toFixed(1)}px`);
-          art.style.setProperty('--py', `${y.toFixed(1)}px`);
+          const x = ((event.clientX - rect.left) / rect.width - .5) * 10;
+          const y = ((event.clientY - rect.top) / rect.height - .5) * 10;
+          art.style.setProperty('--px', x.toFixed(1) + 'px');
+          art.style.setProperty('--py', y.toFixed(1) + 'px');
         });
       }, { passive: true });
       art.addEventListener('pointerleave', () => {
@@ -67,33 +67,18 @@
         art.style.setProperty('--py', '0px');
       });
     }
-    const revealItems = document.querySelectorAll('.manifesto-content, .principle-grid article, .boys-copy, .support-card, .rights-content, .research > div:last-child, .action-bottom, .response-lab');
-    revealItems.forEach(item => item.classList.add('js-reveal'));
+    const items = document.querySelectorAll('.section, .flag-card, .support-card, .say-box, .dont-box');
+    items.forEach(item => item.classList.add('js-reveal'));
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-      }), { threshold: .12 });
-      revealItems.forEach(item => observer.observe(item));
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }), { threshold: .08 });
+      items.forEach(item => observer.observe(item));
     } else {
-      revealItems.forEach(item => item.classList.add('is-visible'));
+      items.forEach(item => item.classList.add('is-visible'));
     }
   }
-
-  const responseLab = document.querySelector('.response-lab');
-  if (responseLab) {
-    const feedback = responseLab.querySelector('.response-feedback');
-    const choices = responseLab.querySelectorAll('[data-response]');
-    const guidance = {
-      thank: { kind: 'safe', text: 'A supportive first response. Thank the child, listen calmly, reassure them they are not in trouble, and connect with trained child-protection professionals. Don’t promise secrecy.' },
-      blame: { kind: 'avoid', text: 'Avoid asking why they waited. It can sound like blame. Stay calm, let the child share at their pace, and seek help from trained professionals.' },
-      secret: { kind: 'avoid', text: 'Don’t promise secrecy. Explain gently that you may need to involve someone who can help keep them safe. Share information only with appropriate professionals.' }
-    };
-    choices.forEach(button => button.addEventListener('click', () => {
-      choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
-      const response = guidance[button.dataset.response];
-      feedback.dataset.kind = response.kind;
-      feedback.textContent = response.text;
-    }));
-  }})();
-
-
+})();
