@@ -34,3 +34,60 @@
  const copyButton=document.querySelector('#copy-commitment');
  if(copyButton){const original=copyButton.innerHTML;copyButton.addEventListener('click',async()=>{const commitment='I will listen without ridicule, learn about safeguarding, share verified resources, and help build support that sees every person.';let copied=false;try{await navigator.clipboard.writeText(commitment);copied=true;}catch{const field=document.createElement('textarea');field.value=commitment;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();copied=document.execCommand('copy');field.remove();}copyButton.textContent=copied?'Commitment copied ✓':'Copy unavailable — please select the text';window.setTimeout(()=>copyButton.innerHTML=original,2600);});}
 })();
+
+/* Cinematic interaction layer */
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress = document.querySelector('#scroll-progress');
+  const updateProgress = () => {
+    if (!progress) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+  };
+  updateProgress();
+  window.addEventListener('scroll', updateProgress, {passive:true});
+
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    const scene = document.querySelector('#heart-scene');
+    const core = document.querySelector('.heart-core');
+    if (scene) {
+      scene.addEventListener('pointermove', e => {
+        const r = scene.getBoundingClientRect();
+        const x = (e.clientX-r.left)/r.width-.5;
+        const y = (e.clientY-r.top)/r.height-.5;
+        scene.style.transform = 'rotateY('+(x*13).toFixed(2)+'deg) rotateX('+(-y*10).toFixed(2)+'deg) scale(1.025)';
+        if(core) core.style.transform='translateZ(65px) translateX('+(x*9).toFixed(1)+'px) translateY('+(y*9).toFixed(1)+'px)';
+      });
+      scene.addEventListener('pointerleave',()=>{
+        scene.style.transform=''; if(core) core.style.transform='';
+      });
+    }
+    document.querySelectorAll('[data-tilt],.principle-card,.support-card,.coercion-grid article').forEach(card=>{
+      card.addEventListener('pointermove',e=>{
+        const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        card.style.transform='perspective(900px) rotateX('+(-y*3.5).toFixed(2)+'deg) rotateY('+(x*4).toFixed(2)+'deg) translateY(-4px)';
+      });
+      card.addEventListener('pointerleave',()=>card.style.transform='');
+    });
+  }
+  if (!reduce && 'IntersectionObserver' in window) {
+    const targets=document.querySelectorAll('main section:not(.hero),.principle-card,.coercion-grid article,.support-card,.response-lab,.mission-statement');
+    targets.forEach((el,i)=>{el.classList.add('js-reveal');el.style.transitionDelay=(i%3)*75+'ms'});
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}
+    }),{threshold:.1,rootMargin:'0px 0px -35px 0px'});
+    targets.forEach(el=>observer.observe(el));
+  }
+  const hero=document.querySelector('.hero'),heart=document.querySelector('.heart-scene');
+  let ticking=false;
+  const parallax=()=>{
+    if(reduce||!hero||!heart||ticking)return;
+    ticking=true;requestAnimationFrame(()=>{
+      const r=hero.getBoundingClientRect(),p=Math.max(-1,Math.min(1,-r.top/Math.max(r.height,1)));
+      heart.style.setProperty('--scroll-shift',(p*24)+'px');
+      heart.style.translate='0 '+(p*18)+'px';
+      ticking=false;
+    });
+  };
+  window.addEventListener('scroll',parallax,{passive:true});parallax();
+})();
