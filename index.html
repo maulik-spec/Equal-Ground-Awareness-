@@ -8,6 +8,75 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="Voice.css">
+
+<style>
+#eg-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;touch-action:pan-y}
+#heart-scene{position:relative;isolation:isolate}
+#heart-scene .heart-core,#heart-scene .heart-halo{pointer-events:none}
+#heart-scene .heart-image{opacity:0}
+#heart-scene .heart-ring{z-index:3;pointer-events:none}
+#heart-scene .orbit-node{z-index:4}
+#eg-three-canvas:focus-visible{outline:2px solid #f1a18b;outline-offset:5px}
+</style>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+(() => {
+ const host=document.querySelector('#heart-scene'); if(!host)return;
+ const canvas=document.createElement('canvas');canvas.id='eg-three-canvas';canvas.setAttribute('aria-label','Interactive three-dimensional heart. Move pointer to rotate the model.');
+ host.prepend(canvas);
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,8.5);
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+ const group=new THREE.Group();scene.add(group);
+ const shape=new THREE.Shape();
+ shape.moveTo(0,-.82);
+ shape.bezierCurveTo(-.25,-.58,-1.55,.35,-1.25,1.12);
+ shape.bezierCurveTo(-.95,1.9,.02,1.72,0,1.02);
+ shape.bezierCurveTo(.05,1.72,1.02,1.9,1.28,1.12);
+ shape.bezierCurveTo(1.58,.35,.25,-.58,0,-.82);
+ const geometry=new THREE.ExtrudeGeometry(shape,{depth:.48,bevelEnabled:true,bevelSegments:8,steps:2,bevelSize:.13,bevelThickness:.14,curveSegments:36});
+ geometry.computeVertexNormals();
+ const heart=new THREE.Mesh(geometry,new THREE.MeshPhysicalMaterial({color:0xe77e72,metalness:.32,roughness:.2,clearcoat:1,clearcoatRoughness:.12,iridescence:.25,iridescenceIOR:1.4}));
+ heart.rotation.z=Math.PI;heart.scale.set(1.05,1.05,1);group.add(heart);
+ const inner=new THREE.Mesh(new THREE.SphereGeometry(.18,32,24),new THREE.MeshBasicMaterial({color:0xffc5a0}));
+ inner.position.set(0,-.02,.48);group.add(inner);
+ const ambient=new THREE.AmbientLight(0xffd9ca,1.2);scene.add(ambient);
+ const key=new THREE.PointLight(0xffb18d,65,20);key.position.set(-3,3,5);scene.add(key);
+ const rim=new THREE.PointLight(0x9d9cff,38,20);rim.position.set(3,-2,-3);scene.add(rim);
+ const fill=new THREE.PointLight(0xff6d70,22,16);fill.position.set(0,-3,4);scene.add(fill);
+ const makeRing=(rx,ry,rz,color,opacity)=>{
+  const pts=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*rx,Math.sin(a)*ry,0))}
+  const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity}));
+  line.rotation.set(rx===2.15?.9:.3,rx===2.15?.2:1.1,rz);scene.add(line);return line;
+ };
+ const rings=[makeRing(2.15,1.15,0,0xf4c3a8,.65),makeRing(1.8,1.55,.7,0xe5a4b1,.36),makeRing(2.45,.68,-.5,0xf6d8c6,.27)];
+ const particles=new THREE.Group();
+ for(let i=0;i<110;i++){const a=Math.random()*Math.PI*2,r=2.1+Math.random()*.8,y=(Math.random()-.5)*3.8;const dot=new THREE.Mesh(new THREE.SphereGeometry(.012+Math.random()*.018,8,8),new THREE.MeshBasicMaterial({color:i%3===0?0xffc19f:0xf2d6cf,transparent:true,opacity:.45+Math.random()*.45}));dot.position.set(Math.cos(a)*r,y,Math.sin(a)*r*.35);particles.add(dot)}
+ scene.add(particles);
+ let targetX=0,targetY=0,down=false,prevX=0,prevY=0,spin=0;
+ const pointer=e=>{const r=canvas.getBoundingClientRect();targetY=((e.clientX-r.left)/r.width-.5)*.8;targetX=-((e.clientY-r.top)/r.height-.5)*.55};
+ canvas.addEventListener('pointermove',pointer);
+ canvas.addEventListener('pointerdown',e=>{down=true;prevX=e.clientX;prevY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointerup',()=>down=false);
+ canvas.addEventListener('pointermove',e=>{if(down){targetY+=(e.clientX-prevX)*.008;targetX+=(e.clientY-prevY)*.008;prevX=e.clientX;prevY=e.clientY}});
+ const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.position.z= Math.max(7.2,8.5*(w<500?1.15:1));camera.updateProjectionMatrix()};
+ const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let raf=0;
+ const animate=()=>{raf=requestAnimationFrame(animate);const t=performance.now()*.001;
+  group.rotation.x+=(targetX-group.rotation.x)*.045;group.rotation.y+=(targetY+Math.sin(t*.35)*.08-group.rotation.y)*.045;
+  group.position.y=Math.sin(t*.8)*.08;heart.rotation.y=Math.sin(t*.6)*.09;
+  rings.forEach((r,i)=>{r.rotation.z+=.0015*(i%2? -1:1);r.rotation.x+=.0007});
+  particles.rotation.y+=.0006;
+  renderer.render(scene,camera);
+ };
+ if(!reduced)animate();else renderer.render(scene,camera);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf)cancelAnimationFrame(raf);else if(!reduced)animate()});
+})();
+</script>
+
 </head>
 <body>
 <div class="progress-track"><span id="scroll-progress"></span></div>
