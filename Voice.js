@@ -94,6 +94,44 @@
       feedback.dataset.kind = response.kind;
       feedback.textContent = response.text;
     }));
-  }})();
+  }
+  // Melune-inspired 3D depth: gentle card tilt on desktop, disabled for touch/reduced-motion.
+  if (!reducedMotion.matches && window.matchMedia('(pointer: fine)').matches) {
+    const depthCards = document.querySelectorAll('.principle-grid article, .coercion-grid article, .support-card, .consent-panel, .survivor-panel');
+    depthCards.forEach(card => {
+      card.classList.add('eg-tilt');
+      card.addEventListener('pointermove', event => {
+        const rect = card.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / rect.width - .5;
+        const ny = (event.clientY - rect.top) / rect.height - .5;
+        card.style.setProperty('--eg-rx', `${(-ny * 4).toFixed(2)}deg`);
+        card.style.setProperty('--eg-ry', `${(nx * 5).toFixed(2)}deg`);
+        card.style.setProperty('--eg-lift', '-3px');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--eg-rx', '0deg');
+        card.style.setProperty('--eg-ry', '0deg');
+        card.style.setProperty('--eg-lift', '0px');
+      });
+    });
+  }
+
+  // A restrained scroll parallax keeps the 3D heart scene alive without hijacking scrolling.
+  const hero = document.querySelector('.hero');
+  const heart = document.querySelector('.heart-pump');
+  let parallaxFrame = 0;
+  const updateParallax = () => {
+    if (!hero || !heart || reducedMotion.matches) return;
+    if (parallaxFrame) cancelAnimationFrame(parallaxFrame);
+    parallaxFrame = requestAnimationFrame(() => {
+      const rect = hero.getBoundingClientRect();
+      const progress = Math.max(-1, Math.min(1, -rect.top / Math.max(rect.height, 1)));
+      heart.style.setProperty('--scroll-depth', `${(progress * 22).toFixed(1)}px`);
+    });
+  };
+  window.addEventListener('scroll', updateParallax, { passive: true });
+  updateParallax();
+
+})();
 
 
