@@ -91,3 +91,33 @@
   };
   window.addEventListener('scroll',parallax,{passive:true});parallax();
 })();
+
+
+/* Frost Veil — subtle liquid-glass cursor lens */
+(() => {
+  const finePointer = window.matchMedia('(pointer:fine)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!finePointer || reduce) return;
+  const lens = document.querySelector('.frost-veil-cursor');
+  if (!lens) return;
+  let x = -100, y = -100, tx = x, ty = y, raf = 0;
+  const move = e => {
+    tx = e.clientX; ty = e.clientY;
+    lens.classList.add('is-active');
+    if (!raf) raf = requestAnimationFrame(render);
+  };
+  function render(){
+    x += (tx-x)*.22; y += (ty-y)*.22;
+    lens.style.transform = 'translate3d('+(x-34)+'px,'+(y-34)+'px,0)';
+    if (Math.abs(tx-x)>.2 || Math.abs(ty-y)>.2) raf=requestAnimationFrame(render);
+    else raf=0;
+  }
+  document.addEventListener('pointermove',move,{passive:true});
+  document.addEventListener('pointerdown',()=>lens.classList.add('is-pressed'));
+  document.addEventListener('pointerup',()=>lens.classList.remove('is-pressed'));
+  document.addEventListener('pointerleave',()=>lens.classList.remove('is-active'));
+  document.querySelectorAll('a,button,input,textarea,select,[role="button"]').forEach(el=>{
+    el.addEventListener('pointerenter',()=>lens.classList.add('is-hovering'));
+    el.addEventListener('pointerleave',()=>lens.classList.remove('is-hovering'));
+  });
+})();
