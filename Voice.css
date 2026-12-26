@@ -94,3 +94,24 @@ body::before,body::after{content:none!important;background:none!important;animat
 @media(max-width:900px){.coercion-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coercion-example-card{min-height:195px}}
 @media(max-width:560px){.coercion-quote{grid-template-columns:35px 1fr;gap:12px;padding:21px 17px}.coercion-quote-mark{font-size:3.8rem}.coercion-quote b{font-size:.55rem;line-height:1.7}.coercion-card-grid{grid-template-columns:1fr;gap:12px}.coercion-example-card{min-height:175px;padding:23px}.coercion-example-card h4{margin-top:25px}.coercion-phrases-title{font-size:1.5rem}}
 @media(prefers-reduced-motion:reduce){.coercion-example-card{transition:none}.coercion-example-card:hover{transform:none}}
+
+
+/* Compact consent-side visual and practical consent explainer */
+.coercion{grid-template-columns:minmax(150px,.38fr) minmax(0,1.62fr);gap:clamp(28px,4vw,64px)}
+.coercion-art-compact{min-height:245px;max-height:310px;padding:18px;position:sticky;top:28px;align-self:start}
+.coercion-art-compact .coercion-symbol{width:min(100%,175px);box-shadow:0 0 0 10px #f3c7a60a,0 0 0 21px #f3c7a607,0 16px 45px #100e1855}
+.coercion-art-compact .coercion-symbol span{width:48px;height:48px}
+.coercion-art-compact .coercion-symbol b{font-size:.56rem}
+.coercion-art-compact>small{font-size:.48rem;line-height:1.5}
+.consent-guide{margin:34px 0;padding:26px;background:#ffffff09;border:1px solid #f8e5d52a;border-radius:18px}
+.consent-guide-heading>span{font:500 .59rem var(--mono);letter-spacing:.12em;color:#efb08f}
+.consent-guide-heading h3{margin:13px 0 9px;font:600 clamp(1.5rem,2.4vw,2.1rem)/1.1 var(--display);letter-spacing:-.045em;color:#fff5e8}
+.consent-guide-heading>p{max-width:760px;margin:0;color:#e2d5cc;font-size:.88rem;line-height:1.75}
+.consent-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.consent-guide-grid article{padding:16px;border:1px solid #f8e5d526;background:#ffffff07;border-radius:10px}
+.consent-guide-grid b{font:500 .58rem var(--mono);letter-spacing:.09em;color:#efb08f}
+.consent-guide-grid p{margin:9px 0 0;color:#e5d9d1;font-size:.8rem;line-height:1.7}
+.consent-reminder{margin:16px 0 0;padding:14px 16px;background:#f5e8d9;color:#49434a;border-left:3px solid #d36a52;font-size:.8rem;line-height:1.7}
+.consent-reminder strong{color:#a4473d}
+@media(max-width:850px){.coercion{grid-template-columns:1fr}.coercion-art-compact{position:relative;top:auto;min-height:190px;max-height:220px;padding:14px}.coercion-art-compact .coercion-symbol{width:135px}.coercion-art-compact .coercion-symbol span{width:38px;height:38px}}
+@media(max-width:560px){.consent-guide{padding:18px}.consent-guide-grid{grid-template-columns:1fr}.consent-guide-grid article{padding:14px}.coercion-art-compact{min-height:165px}}
